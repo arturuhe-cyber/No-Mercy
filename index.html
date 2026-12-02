@@ -122,8 +122,8 @@ footer{border-top:1px solid var(--bd);padding:26px 0;color:var(--mut);text-align
 <footer>NM Support</footer>
 
 <div class="ov" id="login"><div class="box" style="max-width:380px">
-  <h3 style="margin-bottom:6px">Вход в админ-панель</h3><p class="sub" style="margin-bottom:0">Войдите аккаунтом администратора.</p>
-  <form id="lf"><label for="em">Почта</label><input id="em" type="email" autocomplete="username"><label for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password">
+  <h3 style="margin-bottom:6px">Вход в админ-панель</h3><p class="sub" style="margin-bottom:0">Войдите Google-аккаунтом администратора.</p>
+  <button type="button" class="btn main" id="gl" style="width:100%;justify-content:center;margin-top:18px">Войти через Google</button><form id="lf" style="display:none"><label for="em">Почта</label><input id="em" type="email" autocomplete="username"><label for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password">
   <div style="display:flex;gap:10px;margin-top:18px"><button class="btn main">Войти</button><button type="button" class="btn" data-close="login">Отмена</button></div></form>
 </div></div>
 
@@ -139,7 +139,7 @@ footer{border-top:1px solid var(--bd);padding:26px 0;color:var(--mut);text-align
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,signInAnonymously,onAuthStateChanged,signInWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getAuth,signInAnonymously,onAuthStateChanged,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,collection,query,where,onSnapshot,addDoc,doc,updateDoc,deleteDoc,runTransaction}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const DISCORD='https://discord.gg/nEbYv8HDxZ';
@@ -224,7 +224,8 @@ $('#f').onsubmit=async e=>{
 };
 
 $$('[data-close]').forEach(b=>b.onclick=()=>close(b.dataset.close));
-$('#adminBtn').onclick=()=>{if(isAdmin){renderAdmin();open('adm')}else{open('login');setTimeout(()=>$('#em').focus(),50)}};
+$('#adminBtn').onclick=()=>{if(isAdmin){renderAdmin();open('adm')}else{open('login');}};
+$('#gl').onclick=async()=>{if(!configured)return toast('Сначала вставьте данные Firebase');try{await signInWithPopup(aAuth,new GoogleAuthProvider());close('login');renderAdmin();open('adm')}catch(e){toast(e.code==='auth/popup-blocked'?'Разрешите всплывающие окна для сайта':'Не удалось войти через Google')}};
 $('#lf').onsubmit=async e=>{
   e.preventDefault();
   if(!configured)return toast('Сначала вставьте данные Firebase');
